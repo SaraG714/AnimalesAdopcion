@@ -5,6 +5,9 @@
 - PostgreSQL corriendo localmente
 - Base de datos `animalesDB` creada
 
+## Nota sobre Docker
+El proyecto incluye un `docker-compose.yaml` con PostgreSQL, pero no se usó Docker porque el puerto 5432 ya estaba ocupado por una instalación local de PostgreSQL en la máquina. En su lugar se usó directamente el PostgreSQL local, creando la base de datos `animalesDB` manualmente y actualizando las credenciales en el `.env`.
+
 ## Instalación
 ```bash
 npm install
