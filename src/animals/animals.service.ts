@@ -13,8 +13,8 @@ import { Location } from '../locations/entities/location.entity';
 import { User } from '../users/entities/user.entity';
 import { CreateAnimalDto } from './dto/create-animal.dto';
 import { UpdateAnimalDto } from './dto/update-animal.dto';
-import { FilterAnimalDto } from './dto/filter-animal.dto';
-import { PaginationDto } from './dto/pagination.dto';
+import { QueryAnimalsDto } from './dto/query-animals.dto';
+
 
 @Injectable()
 export class AnimalsService {
@@ -60,21 +60,18 @@ export class AnimalsService {
     }
   }
 
-  async findAll(filters: FilterAnimalDto) {
-    return this.animalRepo.find({
-      where: {
-        ...(filters.especie && { especie: filters.especie }),
-        ...(filters.estado  && { estado:  filters.estado  }),
-      },
-      relations: ['registeredBy'],
-  async findAll(pagination: PaginationDto) {
-    const page = pagination.page ?? 1;
-    const limit = pagination.limit ?? 10;
+  async findAll(query: QueryAnimalsDto) {
+    const page  = query.page  ?? 1;
+    const limit = query.limit ?? 10;
 
     const [data, total] = await this.animalRepo.findAndCount({
+      where: {
+        ...(query.especie && { especie: query.especie }),
+        ...(query.estado  && { estado:  query.estado  }),
+      },
       relations: ['registeredBy'],
-      skip: (page - 1) * limit,
-      take: limit,
+      skip:  (page - 1) * limit,
+      take:  limit,
     });
 
     return { data, total, page, limit };
