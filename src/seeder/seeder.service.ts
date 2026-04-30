@@ -101,10 +101,7 @@ export class SeederService {
   async clearAndSeed() {
     this.logger.warn('Limpiando tablas en orden (FK constraints)...');
     // Tabla ManyToMany: TypeORM no la limpia con delete({})
-    await this.animalRepo.query('DELETE FROM user_animal_favorites');
-    await this.animalRepo.delete({});
-    await this.userRepo.delete({});
-    await this.locationRepo.delete({});
+    await this.animalRepo.query('TRUNCATE TABLE user_animal_favorites, animals, users, locations RESTART IDENTITY CASCADE');
     this.logger.log('Tablas vaciadas. Iniciando seed...');
     await this.seed();
   }
