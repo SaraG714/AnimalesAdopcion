@@ -1,16 +1,22 @@
 import {
-  Controller, Get, Post, Body,
-  Patch, Param, Delete, ParseUUIDPipe,
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseUUIDPipe,
+  Query,
 } from '@nestjs/common';
-import { AnimalsService }  from './animals.service';
+import { AnimalsService } from './animals.service';
 import { CreateAnimalDto } from './dto/create-animal.dto';
 import { UpdateAnimalDto } from './dto/update-animal.dto';
+import { PaginationDto } from './dto/pagination.dto';
 
 @Controller('animals')
 export class AnimalsController {
-  constructor(
-    private readonly animalsService: AnimalsService,
-  ) {}
+  constructor(private readonly animalsService: AnimalsService) {}
 
   @Post()
   create(@Body() dto: CreateAnimalDto) {
@@ -18,8 +24,8 @@ export class AnimalsController {
   }
 
   @Get()
-  findAll() {
-    return this.animalsService.findAll();
+  findAll(@Query() pagination: PaginationDto) {
+    return this.animalsService.findAll(pagination);
   }
 
   // ParseUUIDPipe valida que :id sea un UUID válido
@@ -29,10 +35,7 @@ export class AnimalsController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateAnimalDto,
-  ) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateAnimalDto) {
     return this.animalsService.update(id, dto);
   }
 
