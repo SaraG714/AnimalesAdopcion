@@ -1,20 +1,23 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import {
-  Injectable, NotFoundException,
-  BadRequestException, InternalServerErrorException, Logger,
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  InternalServerErrorException,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository }       from 'typeorm';
-import { Animal }           from './entities/animal.entity';
-import { Location }         from '../locations/entities/location.entity';
-import { User }             from '../users/entities/user.entity';
-import { CreateAnimalDto }  from './dto/create-animal.dto';
-import { UpdateAnimalDto }  from './dto/update-animal.dto';
+import { Repository } from 'typeorm';
+import { Animal } from './entities/animal.entity';
+import { Location } from '../locations/entities/location.entity';
+import { User } from '../users/entities/user.entity';
+import { CreateAnimalDto } from './dto/create-animal.dto';
+import { UpdateAnimalDto } from './dto/update-animal.dto';
 import { FilterAnimalDto } from './dto/filter-animal.dto';
-
+import { PaginationDto } from './dto/pagination.dto';
 
 @Injectable()
 export class AnimalsService {
-
   private readonly logger = new Logger('AnimalsService');
 
   constructor(
@@ -38,15 +41,23 @@ export class AnimalsService {
 
     let registeredBy: User | null = null;
     if (registeredById) {
-      registeredBy = await this.userRepo.findOne({ where: { id: registeredById } });
+      registeredBy = await this.userRepo.findOne({
+        where: { id: registeredById },
+      });
       if (!registeredBy)
         throw new NotFoundException(`User ${registeredById} no encontrado`);
     }
 
     try {
-      const animal = this.animalRepo.create({ ...rest, location, registeredBy });
+      const animal = this.animalRepo.create({
+        ...rest,
+        location,
+        registeredBy,
+      });
       return await this.animalRepo.save(animal);
-    } catch (err) { this.handleError(err); }
+    } catch (err) {
+      this.handleError(err);
+    }
   }
 
   async findAll(filters: FilterAnimalDto) {
@@ -56,7 +67,17 @@ export class AnimalsService {
         ...(filters.estado  && { estado:  filters.estado  }),
       },
       relations: ['registeredBy'],
+  async findAll(pagination: PaginationDto) {
+    const page = pagination.page ?? 1;
+    const limit = pagination.limit ?? 10;
+
+    const [data, total] = await this.animalRepo.findAndCount({
+      relations: ['registeredBy'],
+      skip: (page - 1) * limit,
+      take: limit,
     });
+
+    return { data, total, page, limit };
   }
 
   async findOne(id: string) {
@@ -64,8 +85,7 @@ export class AnimalsService {
       where: { id },
       relations: ['registeredBy', 'interestedUsers'],
     });
-    if (!animal)
-      throw new NotFoundException(`Animal ${id} no encontrado`);
+    if (!animal) throw new NotFoundException(`Animal ${id} no encontrado`);
     return animal;
   }
 
@@ -74,7 +94,9 @@ export class AnimalsService {
     this.animalRepo.merge(animal, dto);
     try {
       return await this.animalRepo.save(animal);
-    } catch (err) { this.handleError(err); }
+    } catch (err) {
+      this.handleError(err);
+    }
   }
 
   async remove(id: string) {
@@ -84,9 +106,12 @@ export class AnimalsService {
   }
 
   private handleError(err: any) {
-    if (err.code === '23505')          // PG unique constraint
+    if (err.code === '23505')
+      // PG unique constraint
       throw new BadRequestException(`Valor duplicado: ${err.detail}`);
     this.logger.error(err);
-    throw new InternalServerErrorException('Error inesperado — revisa los logs');
+    throw new InternalServerErrorException(
+      'Error inesperado — revisa los logs',
+    );
   }
 }
