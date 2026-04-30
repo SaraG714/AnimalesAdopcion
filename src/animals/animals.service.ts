@@ -13,6 +13,7 @@ import { Location } from '../locations/entities/location.entity';
 import { User } from '../users/entities/user.entity';
 import { CreateAnimalDto } from './dto/create-animal.dto';
 import { UpdateAnimalDto } from './dto/update-animal.dto';
+import { FilterAnimalDto } from './dto/filter-animal.dto';
 import { PaginationDto } from './dto/pagination.dto';
 
 @Injectable()
@@ -59,6 +60,13 @@ export class AnimalsService {
     }
   }
 
+  async findAll(filters: FilterAnimalDto) {
+    return this.animalRepo.find({
+      where: {
+        ...(filters.especie && { especie: filters.especie }),
+        ...(filters.estado  && { estado:  filters.estado  }),
+      },
+      relations: ['registeredBy'],
   async findAll(pagination: PaginationDto) {
     const page = pagination.page ?? 1;
     const limit = pagination.limit ?? 10;

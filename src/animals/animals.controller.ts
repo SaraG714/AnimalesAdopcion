@@ -1,4 +1,6 @@
 import {
+  Controller, Get, Post, Body,
+  Patch, Param, Delete, ParseUUIDPipe, Query
   Controller,
   Get,
   Post,
@@ -12,6 +14,7 @@ import {
 import { AnimalsService } from './animals.service';
 import { CreateAnimalDto } from './dto/create-animal.dto';
 import { UpdateAnimalDto } from './dto/update-animal.dto';
+import { FilterAnimalDto } from './dto/filter-animal.dto';
 import { PaginationDto } from './dto/pagination.dto';
 
 @Controller('animals')
@@ -24,6 +27,8 @@ export class AnimalsController {
   }
 
   @Get()
+  findAll(@Query() filters: FilterAnimalDto) {
+    return this.animalsService.findAll(filters);
   findAll(@Query() pagination: PaginationDto) {
     return this.animalsService.findAll(pagination);
   }
